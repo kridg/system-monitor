@@ -1,0 +1,31 @@
+# .github/workflows/workflow-B.yml
+name: Build Docker Images (Matrix Strategy)
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      # This matrix creates two parallel jobs automatically
+      matrix:
+        service: [backend, frontend]
+        
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v2
+
+      - name: Build ${{ matrix.service }} Image
+        uses: docker/build-push-action@v4
+        with:
+          # Dynamically uses ./backend or ./frontend based on the matrix variable
+          context: ./${{ matrix.service }}
+          push: false
+          tags: system-monitor-${{ matrix.service }}:latest
