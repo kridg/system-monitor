@@ -1,18 +1,37 @@
 # docker-compose.yml
 
 services:
+
+  #Backend Application (Python/Flask)
   backend:
     build: ./backend
-    # We don't necessarily need to map ports to localhost because Nginx handles the routing,
-    # but mapping 5000:5000 is helpful if you want to test the API directly from your browser.
-    ports:
-      - "6000:5000"
+    container_name: system_monitor_backend
+    restart: unless-stopped
+    networks:
+      - monitor-network
 
+    # Expose opens port 5000 ONLY to the internal monitor-network, not to your host computer.
+    expose:
+      - '5000'  
+    # We don't necessarily need to map ports to localhost because Nginx handles the routing,
+    # but mapping 6000:5000 is helpful if you want to test the API directly from your browser.
+    #ports:
+     # - "6000:5000"
+
+  #Frontend Application (React+Nginx)
   frontend:
     build: ./frontend
-    # The hackathon requires the app to be accessible at http://localhost:3000
+    container_name: system_monitor_frontend
+    restart: unless-stopped
     # This maps port 3000 on your machine to port 80 (Nginx) inside the container
     ports:
       - "3000:80"
     depends_on:
       - backend
+    networks:
+      - monitor-network
+
+#Custom Network
+networks:
+  monitor-network:
+    driver: bridge
